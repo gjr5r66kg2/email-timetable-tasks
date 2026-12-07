@@ -49,3 +49,20 @@ scripts/
 2. 确保依赖就绪（python3 + openpyxl、dws 已登录、webhook.env 已填）
 3. 运行 `bash scripts/cut_reminder_install.sh`
 4. 简报每天 09:20 / 14:10 由 launchd 触发（睡眠错过会在唤醒后补跑）；BKG CUT 精准提醒由脚本按表格时间动态注册
+
+## GitHub Actions 模式（2026-12-07 起，主模式，不依赖本地电脑）
+
+4 个定时任务已迁至 GitHub Actions cron（UTC，自动按上海时间执行），密钥在仓库加密 Secrets：
+
+| workflow | 上海时间 | 内容 |
+|---|---|---|
+| email-check-morning | 10:00 | 邮件摘要（GLM 归纳线程）推钉钉 |
+| timetable-morning | 10:20 | 船期表解析 + 图片 OCR（glm-4v-flash）逐船推送 |
+| email-check-afternoon | 17:00 | 同上午 |
+| timetable-afternoon | 17:20 | 同上午 |
+
+- 手动测试：仓库 Actions 页各 workflow 的 "Run workflow" 按钮
+- 本地 AutoClaw 的 4 个 cron 任务已暂停（保留可回退，resume 即恢复双跑）
+- LLM 用免费档：glm-4-flash（摘要）/ glm-4v-flash（OCR）；如需更强效果在 Secrets 加 GLM_MODEL / GLM_VISION_MODEL
+- 已知差异：Actions 版推送走钉钉企业应用→个人消息；原本地版船期卡片发到群（group cidfno/5ET166…）。附件文件不在摘要中转发。
+- Actions 定时触发有 0–15 分钟官方延迟。
