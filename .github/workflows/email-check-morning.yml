@@ -1,0 +1,33 @@
+name: email-check-morning
+on:
+  schedule:
+    - cron: '0 2 * * *'   # 10:00 Asia/Shanghai
+  workflow_dispatch: {}
+concurrency:
+  group: email-check-morning
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EMAIL_USER: ${{ secrets.EMAIL_USER }}
+      EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+      IMAP_HOST: ${{ secrets.IMAP_HOST }}
+      IMAP_PORT: ${{ secrets.IMAP_PORT }}
+      EMAIL_USER_2: ${{ secrets.EMAIL_USER_2 }}
+      EMAIL_PASS_2: ${{ secrets.EMAIL_PASS_2 }}
+      IMAP_HOST_2: ${{ secrets.IMAP_HOST_2 }}
+      IMAP_PORT_2: ${{ secrets.IMAP_PORT_2 }}
+      DINGTALK_APP_KEY: ${{ secrets.DINGTALK_APP_KEY }}
+      DINGTALK_APP_SECRET: ${{ secrets.DINGTALK_APP_SECRET }}
+      DINGTALK_AGENT_ID: ${{ secrets.DINGTALK_AGENT_ID }}
+      DINGTALK_USER_ID: ${{ secrets.DINGTALK_USER_ID }}
+      GLM_API_KEY: ${{ secrets.GLM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/run-email-check.js --mode morning
